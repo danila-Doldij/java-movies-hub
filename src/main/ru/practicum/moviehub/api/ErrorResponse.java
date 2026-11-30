@@ -16,8 +16,10 @@ public class ErrorResponse {
         this.details = null;
     }
 
-    public String getError() { return error;
+    public String getError() {
+        return error;
     }
+
     public List<String> getDetails() {
         return details;
     }
