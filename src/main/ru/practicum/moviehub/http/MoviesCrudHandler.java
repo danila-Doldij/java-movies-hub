@@ -23,11 +23,6 @@ public class MoviesCrudHandler extends BaseHttpHandler {
         String path = exchange.getRequestURI().getPath();
         String query = exchange.getRequestURI().getQuery();
 
-        if ("GET".equalsIgnoreCase(method) && query != null && query.startsWith("year=")) {
-            handleFilterByYear(exchange);
-            return;
-        }
-
         if (path.startsWith("/movies/") && path.length() > "/movies/".length()) {
             if ("GET".equalsIgnoreCase(method)) {
                 handleGetById(exchange);
@@ -39,6 +34,11 @@ public class MoviesCrudHandler extends BaseHttpHandler {
                 sendErrorResponse(exchange, "Метод не поддерживается для этого пути", 405);
                 return;
             }
+        }
+
+        if ("GET".equalsIgnoreCase(method) && query != null && query.startsWith("year=")) {
+            handleFilterByYear(exchange);
+            return;
         }
 
         if ("GET".equalsIgnoreCase(method)) {
@@ -57,14 +57,20 @@ public class MoviesCrudHandler extends BaseHttpHandler {
 
     private void handlePost(HttpExchange exchange) throws IOException {
         String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
-        if (contentType == null || !contentType.contains("application/json")) {
+        if (contentType == null || !"application/json".equals(contentType)) {
             sendErrorResponse(exchange, "Unsupported Media Type", 415);
             return;
         }
 
-        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        Movie movie;
+        byte[] bodyBytes = exchange.getRequestBody().readAllBytes();
+        String body = new String(bodyBytes, StandardCharsets.UTF_8);
 
+        if (body == null || body.trim().isEmpty()) {
+            sendErrorResponse(exchange, "Тело запроса не может быть пустым", 400);
+            return;
+        }
+
+        Movie movie;
         try {
             movie = gson.fromJson(body, Movie.class);
         } catch (Exception e) {
@@ -117,11 +123,22 @@ public class MoviesCrudHandler extends BaseHttpHandler {
             return null;
         }
         String idPart = path.substring("/movies/".length());
-        return idPart.isEmpty() ? null : idPart;
+
+        if (idPart.isEmpty()) {
+            return null;
+        }
+
+        try {
+            Long.parseLong(idPart);
+            return idPart;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private void handleDelete(HttpExchange exchange) throws IOException {
         String idStr = extractIdFromPath(exchange.getRequestURI().getPath());
+
         if (idStr == null) {
             sendErrorResponse(exchange, "Некорректный ID", 400);
             return;
@@ -141,12 +158,19 @@ public class MoviesCrudHandler extends BaseHttpHandler {
 
     private void handleFilterByYear(HttpExchange exchange) throws IOException {
         String query = exchange.getRequestURI().getQuery();
+
         if (query == null || !query.startsWith("year=")) {
             sendErrorResponse(exchange, "Некорректный параметр запроса — 'year'", 400);
             return;
         }
 
         String yearStr = query.substring("year=".length());
+
+        if (!yearStr.matches("\\d+")) {
+            sendErrorResponse(exchange, "Значение параметра 'year' должно быть целым числом", 400);
+            return;
+        }
+
         try {
             int year = Integer.parseInt(yearStr);
             List<Movie> filteredMovies = store.getAllMovies().stream()
@@ -154,7 +178,7 @@ public class MoviesCrudHandler extends BaseHttpHandler {
                     .collect(ArrayList::new, ArrayList::add, ArrayList::addAll);
             sendJsonResponse(exchange, filteredMovies, 200);
         } catch (NumberFormatException e) {
-            sendErrorResponse(exchange, "Некорректный параметр запроса — 'year'", 400);
+            sendErrorResponse(exchange, "Некорректное значение параметра 'year'", 400);
         }
     }
 }
