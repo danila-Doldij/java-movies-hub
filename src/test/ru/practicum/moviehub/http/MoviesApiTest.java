@@ -1,11 +1,11 @@
 package ru.practicum.moviehub.http;
 
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import org.junit.jupiter.api.Test;
 import ru.practicum.moviehub.api.ErrorResponse;
 import ru.practicum.moviehub.model.Movie;
 import ru.practicum.moviehub.store.MoviesStore;
-import com.google.gson.Gson;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,6 +19,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MoviesApiTest {
+
     @Test
     void getMovies_whenEmpty_returnsEmptyArray() throws Exception {
         MoviesStore store = new MoviesStore();
@@ -69,7 +70,7 @@ public class MoviesApiTest {
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson))
                     .build();
 
@@ -108,7 +109,7 @@ public class MoviesApiTest {
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson))
                     .build();
 
@@ -144,7 +145,7 @@ public class MoviesApiTest {
 
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson))
                     .build();
 
@@ -179,7 +180,7 @@ public class MoviesApiTest {
 
             HttpRequest req1 = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson1))
                     .build();
 
@@ -201,7 +202,7 @@ public class MoviesApiTest {
 
             HttpRequest req2 = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson2))
                     .build();
 
@@ -234,12 +235,11 @@ public class MoviesApiTest {
             String movieJson = "{\"title\":\"Матрица\",\"year\":1999}";
             HttpRequest postReq = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson))
                     .build();
             client.send(postReq, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 
-            long id = 1L;
             HttpRequest getReq = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies/1"))
                     .GET()
@@ -274,7 +274,7 @@ public class MoviesApiTest {
             String movieJson = "{\"title\":\"Матрица\",\"year\":1999}";
             HttpRequest postReq = HttpRequest.newBuilder()
                     .uri(URI.create("http://localhost:8080/movies"))
-                    .header("Content-Type", "application/json; charset=UTF-8")
+                    .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(movieJson))
                     .build();
             client.send(postReq, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
